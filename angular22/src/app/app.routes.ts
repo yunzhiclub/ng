@@ -10,6 +10,11 @@ class ThemePageComponent {}
 export const routes: Routes = [
   {path: '', pathMatch: 'full', redirectTo: 'dashboard'},
   {path: 'dashboard', component: DashboardComponent, data: {title: '首页'}},
+  {
+    path: 'user',
+    loadComponent: () => import('./user/user.component').then(m => m.UserComponent),
+    data: {title: '用户'}
+  },
   {path: 'theme', component: ThemePageComponent, data: {title: '模板页'}},
   {path: 'sub/dashboard', component: DashboardComponent, data: {title: '父子菜单 / 首页'}},
   {path: 'sub/theme', component: ThemePageComponent, data: {title: '父子菜单 / 模板页'}}

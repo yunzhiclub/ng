@@ -1,56 +1,60 @@
-import { HttpErrorResponse, HttpResponse } from "@angular/common/http";
-import { ApiInjector, MockApiInterface, RequestOptions } from "@yunzhi/ng-mock-api";
-import { Observable } from "rxjs";
+import {HttpErrorResponse, HttpResponse} from '@angular/common/http';
+import {ApiInjector, MockApiInterface, RequestOptions} from '@yunzhi/ng-mock-api';
+import {throwError} from 'rxjs';
+import type {User} from '../app/user/user';
 
 export class UserApi implements MockApiInterface {
+  private users: User[] = [
+    {id: 1, name: '张三', email: 'zhangsan@example.com'},
+    {id: 2, name: '李四', email: 'lisi@example.com'},
+    {id: 3, name: '王五', email: 'wangwu@example.com'}
+  ];
+  private nextId = 4;
 
-  /**
-   * implement getInjectors() function and return ApiInjector Array.
-   */
   getInjectors(): ApiInjector[] {
     return [
-      new ApiInjector(
-        {
-          method: 'DELETE',
-          url: 'user/:id',
-          description: 'delete user with id',
-          // when result type is HttpResponse, the NgMockApi will return the HttpResponse immediate.
-          result: new HttpResponse<void>()
-        }
-      ),
+      new ApiInjector({method: 'GET', url: 'user/getCurrentUsername', result: 'mock user'}),
+      new ApiInjector({method: 'GET', url: 'user/login', result: () => this.error(401)}),
       new ApiInjector({
-        method: 'GET',
-        url: `user/getCurrentUsername`,
-        // when result type is string | number | Object | ... the NgMockApi will return a HttpResponse which contains the result with a 0.5S - 3.0S's delay. 
-        result: 'mock user'
+        method: 'GET', url: 'user',
+        result: () => new HttpResponse({body: this.users.map(user => ({...user}))})
       }),
       new ApiInjector({
-        method: 'GET',
-        url: 'user/login',
-        description: '用户登录',
-        // the result type is also can be function
-        result: () => {
-          // can return an Observable<HttpErrorResponse> in the function. 
-          return new Observable<HttpErrorResponse>(ob => {
-            ob.error(new HttpErrorResponse({status: 401}));
-            ob.complete();
-          });
-        }
+        method: 'POST', url: 'user',
+        result: (_: unknown, options: RequestOptions) => this.save(options.body)
       }),
-      new ApiInjector (
-        {
-          method: 'PUT',
-          url: `user/:id`,
-          // can set params with result's function, the first params type is `{[key: string]: string}`, and the second is RequestOptions. 
-          result: (params: {id: string}, options: RequestOptions) => {
-              const id = +params.id;          // get path param with params.
-              const body = options.body;      // get request body with options.
-              body.id = id;
-              return new HttpResponse<any>({body});  
-              // can return body directly also.
-              // return body;
-            }
-        })
+      new ApiInjector({
+        method: 'PUT', url: 'user/:id',
+        result: ({id}: {id: string}, options: RequestOptions) => this.save(options.body, Number(id))
+      }),
+      new ApiInjector({
+        method: 'DELETE', url: 'user/:id',
+        result: ({id}: {id: string}) => {
+          const index = this.users.findIndex(user => user.id === Number(id));
+          if (index < 0) return this.error(404);
+          this.users.splice(index, 1);
+          return new HttpResponse<void>({status: 204});
+        }
+      })
     ];
+  }
+
+  private save(body: Partial<User> | null, id?: number) {
+    const name = body?.name?.trim();
+    const email = body?.email?.trim();
+    if (!name || !email) return this.error(400);
+    const index = this.users.findIndex(user => user.id === id);
+    if (id !== undefined && index < 0) return this.error(404);
+    if (this.users.some(user => user.id !== id && user.email.toLowerCase() === email.toLowerCase())) {
+      return this.error(409);
+    }
+    const user = {id: id ?? this.nextId++, name, email};
+    if (index < 0) this.users.push(user);
+    else this.users[index] = user;
+    return new HttpResponse({status: index < 0 ? 201 : 200, body: {...user}});
+  }
+
+  private error(status: number) {
+    return throwError(() => new HttpErrorResponse({status}));
   }
 }

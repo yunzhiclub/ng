@@ -23,7 +23,7 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('angular22');
   });
 
-  it('renders the default page and all four menu destinations', async () => {
+  it('renders the default page and the dashboard and theme destinations', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const router = TestBed.inject(Router);

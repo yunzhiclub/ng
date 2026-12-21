@@ -31,6 +31,10 @@ export class MyThemeService extends ThemeService {
         url: 'dashboard',
         icon: 'fa fa-tachometer-alt',
       }, {
+        name: '用户',
+        url: 'user',
+        icon: 'fa fa-users',
+      }, {
         name: '父子菜单',
         url: '',
         icon: 'fa fa-tachometer-alt',
