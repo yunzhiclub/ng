@@ -1,0 +1,28 @@
+name: Angular 22 Test and Build
+
+on:
+  pull_request:
+    paths:
+      - 'angular22/**'
+      - '.github/workflows/angular22.yml'
+  push:
+    paths:
+      - 'angular22/**'
+      - '.github/workflows/angular22.yml'
+
+jobs:
+  angular22:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: angular22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: angular22/.nvmrc
+          cache: npm
+          cache-dependency-path: angular22/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:ci

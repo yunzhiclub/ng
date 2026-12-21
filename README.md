@@ -1,4 +1,7 @@
 # Mock Api for Angular
+
+Angular 22 工作空间及构建、测试说明见 [angular22](./angular22/README.md)。
+
 Help you build example application without apis. Mock API calls while development, testing or building an example application. Define results based on url pattern and if needed http methods, and the mock of network delay is also provided. You can return HttpResponseBase or Observable or any data as you like.
 
 > test passed for angular10.1.5, 10.1.6, 12.1.1, 12.2.1.

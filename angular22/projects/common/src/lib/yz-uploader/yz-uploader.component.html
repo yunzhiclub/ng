@@ -1,0 +1,80 @@
+<yz-modal size="md">
+  <div class="yz-uploader">
+    <div class="file-drop-area mb-2">
+      <span class="fake-btn btn" [ngClass]="{ disabled: uploading }">{{
+        multiple() && fileList.length ? "请继续上传文件" : "请选择上传文件"
+      }}</span>
+      @if (!fileList.length) {
+        <span class="file-msg">或直接将文件托放到这里</span>
+      }
+      @for (file of fileList; track file) {
+        <span class="file-msg file-block">
+          @if (multiple()) {
+            <span (click)="onRemoveFile(file)">
+              <i class="fas fa-trash-alt"></i>
+            </span>
+          }
+          {{ file.name }}&nbsp;&nbsp;</span
+        >
+      }
+      <input
+        class="file-input"
+        type="file"
+        [disabled]="uploading"
+        [multiple]="multiple()"
+        [accept]="accept()"
+      />
+    </div>
+    <div class="row">
+      <div class="col-6">
+        @if (!showError) {
+          <span>{{ info() }}</span>
+        }
+        @if (showError) {
+          <span class="text-danger">{{ error() }}</span>
+        }
+      </div>
+      <div class="col-6 text-right">
+        <button
+          class="btn btn-warning btn-sm mr-2"
+          type="button"
+          [disabled]="uploading"
+          (click)="onClose()"
+        >
+          <i class="fas fa-ban"></i>关闭
+        </button>
+        <button
+          class="btn btn-primary btn-sm"
+          type="button"
+          (click)="onSubmit()"
+          [disabled]="uploading || !fileList.length"
+        >
+          <i class="fa fa-upload"></i>开始上传
+        </button>
+      </div>
+    </div>
+
+    @if (uploading) {
+      <ng-container>
+        <div class="row">
+          <div class="col-12">
+            <span class="file-msg"
+              >正在上传:{{ finishedTask + 1 }}/{{ fileList.length }}</span
+            >
+          </div>
+        </div>
+        <div class="progress m-2">
+          <div
+            class="progress-bar"
+            role="progressbar"
+            [ngStyle]="{ width: progress + '%' }"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            {{ progress }}%
+          </div>
+        </div>
+      </ng-container>
+    }
+  </div>
+</yz-modal>
