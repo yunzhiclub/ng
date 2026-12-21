@@ -1,0 +1,21 @@
+{
+  "name": "@yunzhi/ng-mock-api",
+  "version": "22.0.0",
+  "description": "A mock api for Angular Dev and Angular Unit Test",
+  "private": false,
+  "repository": "https://github.com/yunzhiclub/ng/angular22",
+  "author": "panjie <3792535@qq.com>",
+  "license": "MIT",
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "rxjs": "^7.4.0"
+  },
+  "dependencies": {
+    "tslib": "^2.8.1"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

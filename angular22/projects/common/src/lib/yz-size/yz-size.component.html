@@ -1,0 +1,9 @@
+<small>
+  显示
+  <select class="rounded pl-1 pr-1" [formControl]="sizeControl">
+    @for (_size of sizes(); track _size) {
+      <option [ngValue]="_size">{{ _size }}</option>
+    }
+  </select>
+  条
+</small>

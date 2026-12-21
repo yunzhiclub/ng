@@ -1,0 +1,80 @@
+<ul class="menu">
+  @for (menu of menus; track menu) {
+    <li class="border-bottom">
+      <!--非父菜单-->
+      @if (!menu.beParent) {
+        <a
+          routerLinkActive="active"
+          #link
+          [routerLink]="menu.url"
+          [style]="getStyle(menu, link)"
+          (mouseover)="onMouseover(menu, link)"
+          (mouseleave)="onMouseleave(menu, link)"
+        >
+          <div class="inner">
+            <i [className]="menu.icon"></i>
+            <span>{{ menu.name }}</span>
+            @if (menu.children!.length > 0) {
+              <span style="float: right">
+                @if (!menu.showChildren) {
+                  <ng-container><</ng-container>
+                }
+                @if (menu.showChildren) {
+                  <ng-container>⋁</ng-container>
+                }
+              </span>
+            }
+          </div>
+        </a>
+      }
+      <!-- 父菜单-->
+      @if (menu.beParent) {
+        <a
+          #link
+          (click)="onMenuClick(menu)"
+          [style]="getStyle(menu, link)"
+          (mouseover)="onMouseover(menu, link)"
+          (mouseleave)="onMouseleave(menu, link)"
+        >
+          <div class="inner">
+            <i [className]="menu.icon"></i>
+            <span>{{ menu.name }}</span>
+            @if (menu.children!.length > 0) {
+              <span style="float: right">
+                @if (!menu.showChildren) {
+                  <ng-container><</ng-container>
+                }
+                @if (menu.showChildren) {
+                  <ng-container>⋁</ng-container>
+                }
+              </span>
+            }
+          </div>
+        </a>
+      }
+      @if (menu.children!.length > 0 && menu.showChildren) {
+        <ul class="submenu">
+          @for (childMenu of menu.children; track childMenu) {
+            <li class="border-bottom">
+              <a
+                routerLinkActive="active"
+                #childLink
+                [routerLink]="getSubRouteLink(menu, childMenu)"
+                [style]="getStyle(childMenu, childLink, 0.85)"
+                (mouseover)="onMouseover(childMenu, childLink, 0.85)"
+                (mouseleave)="onMouseleave(childMenu, childLink, 1)"
+              >
+                <div class="inner">
+                  <small>
+                    <i [className]="childMenu.icon"></i>
+                    <span>{{ childMenu.name }}</span>
+                  </small>
+                </div>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </li>
+  }
+</ul>

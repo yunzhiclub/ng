@@ -1,0 +1,45 @@
+<div class="d-flex align-items-center justify-content-between my-3">
+  <h1 class="h4 mb-0">用户</h1>
+  <button class="btn btn-primary" [disabled]="busy() || !!draft" (click)="edit()">新增用户</button>
+</div>
+@if (error()) {
+  <div class="alert alert-danger" role="alert">
+    {{ error() }}
+    @if (!draft) { <button class="btn btn-link" (click)="load()">重新加载</button> }
+  </div>
+}
+@if (draft) {
+  <form #form="ngForm" (ngSubmit)="form.valid && save()" class="border rounded p-3 mb-3">
+    <h2 class="h5">{{ draft.id ? '编辑用户' : '新增用户' }}</h2>
+    <fieldset [disabled]="busy()">
+      <div class="form-row">
+        <label class="col-md-4">姓名
+          <input class="form-control" name="name" [(ngModel)]="draft.name" required maxlength="50">
+        </label>
+        <label class="col-md-8">邮箱
+          <input class="form-control" name="email" type="email" [(ngModel)]="draft.email" required email>
+        </label>
+      </div>
+      <button class="btn btn-primary mr-2" [disabled]="!form.valid || !draft.name?.trim()">保存</button>
+      <button class="btn btn-outline-secondary" type="button" (click)="draft = undefined; error.set('')">取消</button>
+    </fieldset>
+  </form>
+}
+<div class="table-responsive">
+  <table class="table table-hover">
+    <thead class="thead-light"><tr><th>编号</th><th>姓名</th><th>邮箱</th><th>操作</th></tr></thead>
+    <tbody>
+      @for (user of users(); track user.id) {
+        <tr>
+          <td>{{ user.id }}</td><td>{{ user.name }}</td><td>{{ user.email }}</td>
+          <td class="text-nowrap">
+            <button class="btn btn-sm btn-outline-primary mr-2" [disabled]="busy() || !!draft" (click)="edit(user)">编辑</button>
+            <button class="btn btn-sm btn-outline-danger" [disabled]="busy() || !!draft" (click)="remove(user)">删除</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="4" class="text-center text-muted">{{ busy() ? '加载中…' : '暂无用户' }}</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
